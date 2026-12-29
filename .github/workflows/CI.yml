@@ -39,7 +39,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pytest backend/test_app.py -v
+          pytest ./test_app.py -v
 
   secrets:
     name: Scan for committed credentials
