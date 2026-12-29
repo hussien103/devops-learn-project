@@ -9,6 +9,9 @@
       pull_request:
     branches:
       - master
+    on:
+      push:
+    branches: dev
 
     steps:
       - name: Checkout repository
