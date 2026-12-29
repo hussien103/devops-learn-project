@@ -8,11 +8,7 @@
     on:
       pull_request:
     branches:
-      - main
-    push:
-      branches:
-        - dev
-        - main
+      - master
 
     steps:
       - name: Checkout repository
