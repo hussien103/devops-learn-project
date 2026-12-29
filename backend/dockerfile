@@ -1,0 +1,42 @@
+
+# Stage 1: Builder
+FROM python:3.11-slim AS builder
+
+WORKDIR /app
+
+# Install dependencies into a separate directory
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
+
+
+# Stage 2: Runtime
+FROM python:3.11-slim AS runtime
+
+WORKDIR /app
+
+# Create non-root user
+RUN useradd --create-home --shell /usr/sbin/nologin appuser
+
+# Copy installed dependencies
+COPY --from=builder /install /usr/local
+
+# Copy application code
+COPY --chown=appuser:appuser . .
+
+# Create log directory
+RUN mkdir -p /var/log/app \
+    && chown -R appuser:appuser /var/log/app
+
+# Switch to non-root user
+USER appuser
+
+# Application port
+EXPOSE 8000
+
+# Log directory
+ENV LOG_DIR=/var/log/app
+ENV APP_PORT=8000
+
+# Start Flask using Gunicorn
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${APP_PORT} app:app"]
